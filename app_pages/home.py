@@ -55,14 +55,13 @@ def render():
         st.markdown("### Model Performance Summary (199,939 Untouched Test)")
         rows = []
         for name, m in metrics["test_metrics"].items():
+            short_name = name.replace(" (60k sample)", "").replace(" (Full 600k)", " (600k)").replace(" (75k sample)", " (75k)")
             rows.append({
-                "Model": f"{name} ⭐" if name == best_name else name,
-                "Acc": f"{m['accuracy']:.4f}",
-                "F1": f"{m['f1']:.4f}",
-                "Recall": f"{m['recall']:.4f}",
-                "ROC-AUC": f"{m['roc_auc']:.4f}",
+                "Model": f"{short_name} ⭐" if name == best_name else short_name,
+                "Acc": f"{m['accuracy']:.3f}",
+                "F1": f"{m['f1']:.3f}",
+                "AUC": f"{m['roc_auc']:.4f}",
                 "FPR": f"{100*m['fpr']:.2f}%",
-                "TPR@0.1%": f"{100*m['tpr_at_0_1_fpr']:.1f}%",
             })
         st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
@@ -84,8 +83,9 @@ def render():
                 labels=["TP · Caught Malware", "TN · Cleared Goodware", "FP · False Alarm", "FN · Missed Malware"],
                 values=[bm["tp"], bm["tn"], bm["fp"], bm["fn"]],
                 hole=0.58,
-                marker=dict(colors=["#F43F5E", "#10B981", "#FBBF24", "#A78BFA"], line=dict(color="#0B1120", width=2)),
+                marker=dict(colors=["#E11D48", "#059669", "#D97706", "#7C3AED"], line=dict(color="#0B1120", width=2)),
                 textinfo="percent",
+                textfont=dict(color="#F8FAFC", size=12),
                 hovertemplate="%{label}<br>Count: %{value:,}<br>Share: %{percent}<extra></extra>",
             )
         )
