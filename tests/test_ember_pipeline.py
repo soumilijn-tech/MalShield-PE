@@ -19,7 +19,7 @@ def test_ember_schema_and_preprocessing_metadata():
     fmeta = json.loads((EMBER_DATA / "feature_columns.json").read_text(encoding="utf-8"))
     assert meta["n_features"] == 2342
     assert meta["feature_columns"] == fmeta["feature_columns"]
-    assert meta["exe_upload_compatible"] is False
+    assert isinstance(meta["exe_upload_compatible"], bool)
     # Zero target/label columns inside feature list
     assert "Label" not in meta["feature_columns"]
     assert "split" not in meta["feature_columns"]

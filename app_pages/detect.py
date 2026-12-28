@@ -20,9 +20,20 @@ from app_pages.ui_utils import (
     plot_shap_waterfall,
     record_analysis_event,
 )
+from src.ember_v2_extractor import (
+    LIEF_VERSION,
+    MAX_PE_UPLOAD_BYTES,
+    EmberExtractionError,
+    EmberV2PEFeatureExtractor,
+)
 from src.report_generator import build_prediction_pdf
 
 MAX_VECTOR_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB hard limit
+
+
+@st.cache_resource
+def _load_ember_extractor() -> EmberV2PEFeatureExtractor:
+    return EmberV2PEFeatureExtractor()
 
 
 def validate_ember_vector_bytes(file_bytes: bytes, filename: str, feat_cols: list[str]) -> pd.DataFrame:
@@ -76,7 +87,7 @@ def render():
     tab_ds, tab_vec, tab_exe = st.tabs([
         "🧪 Untouched EMBER Test Samples",
         "📄 Upload 2,342-Feature Vector (CSV/Parquet)",
-        "🚫 Raw EXE Upload Policy",
+        "📁 Static Windows PE Upload (.exe/.dll)",
     ])
 
     # ---- TAB 1: REAL EMBER TEST SAMPLE PREDICTIONS ----
@@ -242,22 +253,113 @@ def render():
             except Exception as exc:
                 st.error(f"**Unexpected Read Error:** {exc}")
 
-    # ---- TAB 3: HONEST RAW EXE UPLOAD POLICY ----
+    # ---- TAB 3: SAFE STATIC WINDOWS PE UPLOAD (EMBER v2 COMPATIBLE) ----
     with tab_exe:
         st.markdown(
             f"""
-            <div class="ms-danger-box">
-              <strong>Raw <code>.exe</code> Upload Intentionally Disabled for EMBER 2018 v2 Model</strong><br/><br/>
-              {meta['exe_upload_reason']}
+            <div class="ms-warn-box">
+              <strong>Static-Only Analysis · LIEF Version Transparency:</strong><br/>
+              Uploaded Windows PE files (<code>.exe</code>, <code>.dll</code>, <code>.sys</code>, <code>.scr</code>, max <strong>{MAX_PE_UPLOAD_BYTES // (1024*1024)} MB</strong>) are parsed <strong>strictly in memory</strong> and are <strong>NEVER executed</strong>.
+              Uses the official EMBER v2 layout (2,381 → 2,342 validated features) via <strong>LIEF <code>{LIEF_VERSION}</code></strong> with explicit PE COFF/DLL bitmask normalization to match LIEF 0.9.0 enum names.
+              <em>Caveat: historical EMBER 2018 v2 training vectors used legacy LIEF 0.9.0; minor parser differences may occur on heavily packed or malformed binaries.</em>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        st.markdown(
-            """
-            ### Why We Refuse to Fake EXE Feature Extraction
-            - **Zero Silent Substitution:** Feeding incompatible `pefile` counts into a `LIEF 0.9.0` hashed histogram model produces meaningless predictions.
-            - **Zero Binary Execution:** MalShield PE will never execute uploaded binaries under any circumstance.
-            - **Supported Workflow:** Extract the exact `2,381`-dim EMBER v2 vector in an isolated Linux environment using [`elastic/ember`](https://github.com/elastic/ember) (`LIEF 0.9.0`), drop the 39 constant columns listed in `feature_columns.json`, and upload the vector in the **Upload 2,342-Feature Vector** tab.
-            """
+        pe_thr = st.slider("PE Classification Threshold", 0.10, 0.95, 0.50, 0.05, key="pe_thr")
+        pe_file = st.file_uploader(
+            "Select a Windows PE binary for static EMBER v2 inspection",
+            type=["exe", "dll", "sys", "scr"],
+            accept_multiple_files=False,
+            key="pe_uploader",
         )
+        if pe_file is not None:
+            raw_bytes = pe_file.getvalue()
+            try:
+                with st.spinner("Extracting 2,381 EMBER v2 features statically in memory (no execution)..."):
+                    extractor = _load_ember_extractor()
+                    pe_res = extractor.extract_raw_and_vector(raw_bytes, filename=pe_file.name)
+                    X_pe = pe_res["vector_2342"].reshape(1, -1)
+                    prob = float(model.predict_proba(X_pe)[0, 1])
+                pred_mal = prob >= pe_thr
+                verdict = "Malware" if pred_mal else "Goodware"
+                tier, tier_color, tier_cls = classify_risk_tier(prob)
+                record_analysis_event(pe_file.name, "Static PE Upload", prob, verdict, tier, "Unknown")
+
+                c1, c2 = st.columns([1.0, 1.35])
+                with c1:
+                    st.plotly_chart(plot_risk_gauge(prob, pe_thr), width="stretch")
+                    if pred_mal:
+                        st.markdown(
+                            f'<div class="ms-danger-box"><strong>⚠️ VERDICT: MALWARE</strong> &nbsp;<span class="ms-badge {tier_cls}">{tier} Tier</span><br/>Model Probability: <strong>{100*prob:.2f}%</strong> (≥ {100*pe_thr:.0f}% threshold). Quarantine and verify in an isolated sandbox.</div>',
+                            unsafe_allow_html=True,
+                        )
+                    else:
+                        st.markdown(
+                            f'<div class="ms-safe-box"><strong>✅ VERDICT: GOODWARE (LOW STATIC RISK)</strong> &nbsp;<span class="ms-badge {tier_cls}">{tier} Tier</span><br/>Model Probability: <strong>{100*prob:.2f}%</strong> (&lt; {100*pe_thr:.0f}% threshold). Static ML cannot guarantee a binary is safe.</div>',
+                            unsafe_allow_html=True,
+                        )
+                    st.code(
+                        f"File      : {pe_res['filename']}\n"
+                        f"Size      : {pe_res['size_bytes']:,} bytes\n"
+                        f"Arch/Magic: {pe_res['machine']} / {pe_res['magic']}\n"
+                        f"Subsystem : {pe_res['subsystem']}\n"
+                        f"Sections  : {pe_res['num_sections']} | Imports: {pe_res['num_imports']} | Exports: {pe_res['num_exports']}\n"
+                        f"Signed    : {pe_res['has_signature']} | String Entropy: {pe_res['string_entropy']:.3f}\n"
+                        f"LIEF      : {pe_res['lief_version']}\n"
+                        f"SHA-256   : {pe_res['sha256']}"
+                    )
+
+                with c2:
+                    with st.spinner("Computing exact SHAP feature contributions..."):
+                        contrib, base = compute_local_shap(X_pe)
+                    st.plotly_chart(plot_local_shap_bar(contrib, X_pe[0], feat_cols, top_k=12), width="stretch")
+                    st.caption(f"Exact `TreeExplainer` attribution · Base expected log-odds: `{base:+.4f}`.")
+
+                    top_idx = np.argsort(np.abs(contrib))[::-1][:10]
+                    report_dict = {
+                        "sample_id": pe_file.name,
+                        "source": f"Static Windows PE Upload (LIEF {pe_res['lief_version']}, never executed)",
+                        "model_name": meta["best_model_name"],
+                        "feature_schema": "2,381 EMBER v2 -> 2,342 validated model features",
+                        "threshold": pe_thr,
+                        "is_malware": pred_mal,
+                        "verdict": verdict,
+                        "malware_probability": round(prob, 5),
+                        "risk_tier": tier,
+                        "true_label": "Unknown (Uploaded PE)",
+                        "top_drivers": [
+                            {
+                                "feature": feat_cols[i],
+                                "group": ember_feature_group(feat_cols[i]),
+                                "value": round(float(X_pe[0, i]), 5),
+                                "shap_impact": round(float(contrib[i]), 5),
+                            }
+                            for i in top_idx
+                        ],
+                    }
+                    dl1, dl2 = st.columns(2)
+                    with dl1:
+                        st.download_button(
+                            "📄 Export PE Report (PDF)",
+                            data=build_prediction_pdf(report_dict),
+                            file_name=f"malshield_pe_{pe_res['sha256'][:12]}.pdf",
+                            mime="application/pdf",
+                            width="stretch",
+                        )
+                    with dl2:
+                        st.download_button(
+                            "⬇️ Export PE Report (JSON)",
+                            data=json.dumps(report_dict, indent=2),
+                            file_name=f"malshield_pe_{pe_res['sha256'][:12]}.json",
+                            mime="application/json",
+                            width="stretch",
+                        )
+
+                with st.expander("View Interactive SHAP Waterfall Plot (Base → Final Log-Odds)", expanded=False):
+                    st.plotly_chart(plot_shap_waterfall(contrib, base, X_pe[0], feat_cols, top_k=10), width="stretch")
+
+            except EmberExtractionError as exc:
+                st.error(f"**Static PE Validation Failed Safely:** {exc}")
+            except Exception as exc:
+                st.error(f"**Unexpected Static Analysis Error:** {exc}")

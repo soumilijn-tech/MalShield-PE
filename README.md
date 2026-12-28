@@ -104,8 +104,9 @@ streamlit run app.py
 
 ## 🔒 Security Guarantees & Limitations
 
-- **Zero Binary Execution:** Uploaded files are never executed.
-- **No Silent Feature Substitution:** EMBER 2018 v2 requires the exact `2,381`-dim `LIEF 0.9.0` vector. Raw `.exe` upload is intentionally disabled on the EMBER model rather than substituting incompatible `pefile` features.
+- **Zero Binary Execution:** Uploaded PE files (`.exe`, `.dll`, `.sys`, `.scr`, max `10 MB`) are parsed **strictly in memory** via `src/ember_v2_extractor.py` (`LIEF >= 0.16.0, < 1.0.0`) and are **never executed**.
+- **Validated Official EMBER v2 Extraction (`2,381 → 2,342`):** Implements the official `elastic/ember` `feature_version=2` layout with explicit PE COFF/DLL bitmask normalization (`CHARA_32BIT_MACHINE`, `HIGH_ENTROPY_VA`, `DYNAMIC_BASE`, `NX_COMPAT`, etc.) to match legacy LIEF 0.9.0 enum names, programmatically validated against `feature_columns.json` and `model_metadata.json`.
+- **LIEF Version Caveat:** Historical EMBER 2018 v2 training vectors used legacy `LIEF 0.9.0` (incompatible with Python 3.11–3.13). Minor parser differences can exist on heavily packed or malformed binaries.
 - **Not a Safety Guarantee:** Predictions are ML triage signals only — always verify with EDR/sandboxing.
 - **RAM Trade-off:** Tree models trained on `60k–75k` stratified samples (SGD LogReg on full `599,920`) to stay safely within `7.73 GB` RAM; full-dataset tree training is recommended on a `16–32 GB` RAM machine or GPU notebook.
 

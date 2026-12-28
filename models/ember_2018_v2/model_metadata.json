@@ -2360,6 +2360,7 @@
     "subsample": 0.85,
     "min_child_samples": 30
   },
-  "exe_upload_compatible": false,
-  "exe_upload_reason": "EMBER 2018 v2 expects the exact 2,381-dim LIEF 0.9.0 feature vector. Python 3.13 + pefile cannot produce compatible EMBER v2 vectors without legacy LIEF C++ wheels, so raw .exe upload is intentionally disabled to avoid silent feature substitution."
+  "exe_upload_compatible": true,
+  "exe_upload_extractor": "src/ember_v2_extractor.py (official elastic/ember v2 layout, modern LIEF 0.17.x + explicit COFF/DllCharacteristics bitmask normalization)",
+  "exe_upload_reason": "Static in-memory EMBER v2 extraction enabled via LIEF 0.17.x (never executes uploaded binaries). Caveat: historical EMBER 2018 v2 training vectors used legacy LIEF 0.9.0; minor parser differences may occur on edge-case or heavily packed binaries."
 }
