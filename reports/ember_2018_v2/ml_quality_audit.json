@@ -1,0 +1,105 @@
+{
+  "model_name": "Tuned LightGBM (75k sample)",
+  "test_rows": 199939,
+  "exact_cross_split_duplicates": 0,
+  "near_duplicates_rounded_2dec": {
+    "count": 8621,
+    "pct_of_test": 4.3118,
+    "same_label": 8616,
+    "different_label": 5,
+    "note": "Exact float32 cross-split duplicates are 0 (verified in final_dataset_audit.md). Quantizing to 2 decimals flags near-identical packed/template PE vectors sharing rounded histograms."
+  },
+  "overall_metrics": {
+    "roc_auc": 0.99176,
+    "pr_auc": 0.99275,
+    "brier_score": 0.03177,
+    "log_loss": 0.11487,
+    "tn": 95591,
+    "fp": 4391,
+    "fn": 3875,
+    "tp": 96082,
+    "auc_diff_vs_saved_metrics": 2e-06
+  },
+  "class_wise_report": {
+    "Goodware (0)": {
+      "precision": 0.9610419640882312,
+      "recall": 0.9560820947770599,
+      "f1-score": 0.9585556134932414,
+      "support": 99982.0
+    },
+    "Malware (1)": {
+      "precision": 0.9562967165308093,
+      "recall": 0.9612333303320427,
+      "f1-score": 0.9587586688619468,
+      "support": 99957.0
+    },
+    "accuracy": 0.9586573905041037,
+    "macro avg": {
+      "precision": 0.9586693403095202,
+      "recall": 0.9586577125545512,
+      "f1-score": 0.9586571411775942,
+      "support": 199939.0
+    },
+    "weighted avg": {
+      "precision": 0.9586696369779764,
+      "recall": 0.9586573905041037,
+      "f1-score": 0.9586571284827616,
+      "support": 199939.0
+    }
+  },
+  "low_fpr_operating_points": [
+    {
+      "max_fpr_pct": 0.01,
+      "actual_fpr_pct": 0.009,
+      "tpr_pct": 57.44,
+      "threshold": 0.999,
+      "est_fp_per_100k": 9
+    },
+    {
+      "max_fpr_pct": 0.05,
+      "actual_fpr_pct": 0.049,
+      "tpr_pct": 66.47,
+      "threshold": 0.9973,
+      "est_fp_per_100k": 49
+    },
+    {
+      "max_fpr_pct": 0.1,
+      "actual_fpr_pct": 0.099,
+      "tpr_pct": 70.54,
+      "threshold": 0.995,
+      "est_fp_per_100k": 99
+    },
+    {
+      "max_fpr_pct": 0.5,
+      "actual_fpr_pct": 0.4991,
+      "tpr_pct": 85.5,
+      "threshold": 0.9676,
+      "est_fp_per_100k": 499
+    },
+    {
+      "max_fpr_pct": 1.0,
+      "actual_fpr_pct": 0.9992,
+      "tpr_pct": 90.11,
+      "threshold": 0.9206,
+      "est_fp_per_100k": 999
+    },
+    {
+      "max_fpr_pct": 5.0,
+      "actual_fpr_pct": 4.9939,
+      "tpr_pct": 96.38,
+      "threshold": 0.4459,
+      "est_fp_per_100k": 4994
+    }
+  ],
+  "inference_latency_ms": {
+    "single_sample_median_ms": 1.02,
+    "batch_10k_mean_ms_per_sample": 0.03
+  },
+  "limitations": [
+    "Tree models trained on 60k\u201375k stratified samples (out of 599,920 labeled train rows) to fit within 7.73 GB RAM.",
+    "Kaggle EMBER 2018 v2 Parquet omits the 'appeared' timestamp field; calendar-dated EMBER drift cannot be computed from these files.",
+    "Feature columns are unnamed F1\u2013F2381 indices; explanations accurately map to official EMBER feature groups without inventing per-hash names.",
+    "Raw .exe upload requires legacy LIEF 0.9.0 wheels (unavailable on Python 3.13) and is safely disabled.",
+    "Dataset contains binaries collected up to 2018; modern malware families may exhibit significant concept drift."
+  ]
+}

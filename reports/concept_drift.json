@@ -1,0 +1,139 @@
+{
+  "train_malware_years": [
+    2013,
+    2014
+  ],
+  "train_malware_count": 14010,
+  "benign_eval_count": 8440,
+  "benign_eval_fpr": 0.0098,
+  "yearly_malware_recall": [
+    {
+      "year": 2015,
+      "n_malware": 5426,
+      "recall": 0.8887,
+      "miss_rate": 0.1113,
+      "mean_malware_prob": 0.8853
+    },
+    {
+      "year": 2016,
+      "n_malware": 563,
+      "recall": 0.9165,
+      "miss_rate": 0.0835,
+      "mean_malware_prob": 0.9071
+    },
+    {
+      "year": 2017,
+      "n_malware": 1882,
+      "recall": 0.8337,
+      "miss_rate": 0.1663,
+      "mean_malware_prob": 0.829
+    },
+    {
+      "year": 2018,
+      "n_malware": 248,
+      "recall": 0.8911,
+      "miss_rate": 0.1089,
+      "mean_malware_prob": 0.8907
+    },
+    {
+      "year": 2019,
+      "n_malware": 166,
+      "recall": 0.7349,
+      "miss_rate": 0.2651,
+      "mean_malware_prob": 0.7443
+    }
+  ],
+  "feature_drift": [
+    {
+      "feature": "NumberOfSections",
+      "psi": 0.56,
+      "ks_stat": 0.2007,
+      "ks_pvalue": 2.5785521688449037e-84,
+      "early_mean": 6.344,
+      "late_mean": 7.426,
+      "severity": "Severe"
+    },
+    {
+      "feature": "SizeOfCode",
+      "psi": 0.5447,
+      "ks_stat": 0.2507,
+      "ks_pvalue": 5.302897904050143e-132,
+      "early_mean": 780383.274,
+      "late_mean": 1380666.893,
+      "severity": "Severe"
+    },
+    {
+      "feature": "num_imported_symbols",
+      "psi": 0.3822,
+      "ks_stat": 0.2194,
+      "ks_pvalue": 7.453916070770003e-101,
+      "early_mean": 213.379,
+      "late_mean": 272.432,
+      "severity": "Severe"
+    },
+    {
+      "feature": "Size",
+      "psi": 0.3536,
+      "ks_stat": 0.2182,
+      "ks_pvalue": 1.0476639852619285e-99,
+      "early_mean": 1668195.375,
+      "late_mean": 7621412.546,
+      "severity": "Severe"
+    },
+    {
+      "feature": "SizeOfImage",
+      "psi": 0.3339,
+      "ks_stat": 0.2088,
+      "ks_pvalue": 2.681323355258122e-91,
+      "early_mean": 2030527.977,
+      "late_mean": 8031037.578,
+      "severity": "Severe"
+    },
+    {
+      "feature": "DllCharacteristics",
+      "psi": 0.2666,
+      "ks_stat": 0.1175,
+      "ks_pvalue": 5.250555558006578e-29,
+      "early_mean": 3621.222,
+      "late_mean": 7351.117,
+      "severity": "Severe"
+    },
+    {
+      "feature": "suspicious_api_count",
+      "psi": 0.1492,
+      "ks_stat": 0.1203,
+      "ks_pvalue": 2.264354096242977e-30,
+      "early_mean": 8.764,
+      "late_mean": 9.889,
+      "severity": "Moderate"
+    },
+    {
+      "feature": "num_imported_dlls",
+      "psi": 0.1457,
+      "ks_stat": 0.1272,
+      "ks_pvalue": 5.81900862218795e-34,
+      "early_mean": 8.825,
+      "late_mean": 9.474,
+      "severity": "Moderate"
+    },
+    {
+      "feature": "Entropy",
+      "psi": 0.1281,
+      "ks_stat": 0.1333,
+      "ks_pvalue": 2.9270043599973015e-37,
+      "early_mean": 6.993,
+      "late_mean": 6.659,
+      "severity": "Moderate"
+    },
+    {
+      "feature": "code_to_file_ratio",
+      "psi": 0.0925,
+      "ks_stat": 0.1259,
+      "ks_pvalue": 2.825824539289779e-33,
+      "early_mean": 0.775,
+      "late_mean": 0.687,
+      "severity": "Low"
+    }
+  ],
+  "provenance_note": "In brazilian-malware.csv, benign (Label=0) FirstSeenDate equals PE compile TimeDateStamp 100.00% of the time, whereas malware (Label=1) FirstSeenDate reflects real observation dates (2013\u20132019). Therefore, this module reports REAL forward-time malware recall decay and malware feature PSI/KS shift \u2014 and intentionally does NOT fabricate bidirectional temporal AUC."
+}

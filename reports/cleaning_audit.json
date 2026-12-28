@@ -1,0 +1,138 @@
+{
+  "raw_malware_csv_shape": [
+    50181,
+    28
+  ],
+  "raw_goodware_csv_shape": [
+    21116,
+    29
+  ],
+  "goodware_sha1_overlap_with_main": 21116,
+  "goodware_unique_sha1": 21116,
+  "goodware_excluded_reason": "All 21,116/21,116 SHA1 hashes in goodware.csv already exist in brazilian-malware.csv with Label=0. Concatenating it would duplicate 100% of benign samples.",
+  "missing_values_before": {
+    "Identify": 14223
+  },
+  "raw_class_counts": {
+    "0": 21116,
+    "1": 29065
+  },
+  "unparseable_first_seen_dates": 0,
+  "datatype_coercion_nans": {},
+  "invalid_target_labels": 0,
+  "exact_duplicate_rows_removed": 2480,
+  "conflicting_sha1_hashes": 18,
+  "conflicting_sha1_rows_removed": 48,
+  "duplicate_sha1_rows_removed": 4260,
+  "domain_anomalies_flagged_and_retained": {
+    "entropy_out_of_range": 0,
+    "rva_and_sizes_not_16": 43,
+    "timestamp_zero": 32,
+    "timestamp_before_1995": 9100,
+    "timestamp_after_2019": 18,
+    "headers_not_multiple_512": 103,
+    "size_of_code_zero": 143,
+    "base_of_data_zero": 126,
+    "symbols_nonzero": 159,
+    "pointer_symtab_nonzero": 184
+  },
+  "temporal_provenance": {
+    "label_0": {
+      "count": 21098,
+      "pct_first_seen_equals_compile_date": 100.0,
+      "first_seen_min": "1970-01-01",
+      "first_seen_max": "2100-02-26"
+    },
+    "label_1": {
+      "count": 22295,
+      "pct_first_seen_equals_compile_date": 14.74,
+      "first_seen_min": "2013-01-02",
+      "first_seen_max": "2019-07-08"
+    }
+  },
+  "constant_columns_dropped": [
+    "Magic",
+    "PE_TYPE",
+    "SizeOfOptionalHeader"
+  ],
+  "iqr_outliers_retained": {
+    "TimeDateStamp": {
+      "count": 9214,
+      "pct": 21.23
+    },
+    "Size": {
+      "count": 5945,
+      "pct": 13.7
+    },
+    "SizeOfInitializedData": {
+      "count": 5595,
+      "pct": 12.89
+    },
+    "SizeOfImage": {
+      "count": 5475,
+      "pct": 12.62
+    },
+    "SizeOfCode": {
+      "count": 4750,
+      "pct": 10.95
+    },
+    "BaseOfData": {
+      "count": 4698,
+      "pct": 10.83
+    },
+    "ImageBase": {
+      "count": 3776,
+      "pct": 8.7
+    },
+    "Entropy": {
+      "count": 791,
+      "pct": 1.82
+    },
+    "NumberOfSections": {
+      "count": 88,
+      "pct": 0.2
+    }
+  },
+  "missing_values_after": 0,
+  "duplicate_sha1_after": 0,
+  "cleaned_shape": [
+    43393,
+    30
+  ],
+  "cleaned_class_counts": {
+    "0": 21098,
+    "1": 22295
+  },
+  "cleaned_columns": [
+    "BaseOfCode",
+    "BaseOfData",
+    "Characteristics",
+    "DllCharacteristics",
+    "Entropy",
+    "FileAlignment",
+    "FirstSeenDate",
+    "Identify",
+    "ImageBase",
+    "ImportedDlls",
+    "ImportedSymbols",
+    "Label",
+    "Machine",
+    "NumberOfRvaAndSizes",
+    "NumberOfSections",
+    "NumberOfSymbols",
+    "PointerToSymbolTable",
+    "SHA1",
+    "Size",
+    "SizeOfCode",
+    "SizeOfHeaders",
+    "SizeOfImage",
+    "SizeOfInitializedData",
+    "SizeOfUninitializedData",
+    "TimeDateStamp",
+    "Identify_missing",
+    "CompilerFamily",
+    "flag_rva_anomalous",
+    "flag_timestamp_suspicious",
+    "flag_headers_unaligned"
+  ]
+}

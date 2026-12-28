@@ -1,0 +1,170 @@
+{
+  "explainer_type": "TreeExplainer",
+  "model_name": "Tuned LightGBM (75k sample)",
+  "samples_explained": 1000,
+  "top_features": [
+    {
+      "feature": "F2360",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.69725
+    },
+    {
+      "feature": "F692",
+      "group": "Section Info",
+      "mean_abs_shap": 0.63924
+    },
+    {
+      "feature": "F638",
+      "group": "Header File Info",
+      "mean_abs_shap": 0.52895
+    },
+    {
+      "feature": "F931",
+      "group": "Section Info",
+      "mean_abs_shap": 0.33209
+    },
+    {
+      "feature": "F656",
+      "group": "Header File Info",
+      "mean_abs_shap": 0.31919
+    },
+    {
+      "feature": "F627",
+      "group": "Header File Info",
+      "mean_abs_shap": 0.29183
+    },
+    {
+      "feature": "F2361",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.25507
+    },
+    {
+      "feature": "F2365",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.24066
+    },
+    {
+      "feature": "F2356",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.23542
+    },
+    {
+      "feature": "F684",
+      "group": "Header File Info",
+      "mean_abs_shap": 0.20522
+    },
+    {
+      "feature": "F616",
+      "group": "String Features",
+      "mean_abs_shap": 0.17793
+    },
+    {
+      "feature": "F621",
+      "group": "General File Info",
+      "mean_abs_shap": 0.15262
+    },
+    {
+      "feature": "F2352",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.14659
+    },
+    {
+      "feature": "F590",
+      "group": "String Features",
+      "mean_abs_shap": 0.1385
+    },
+    {
+      "feature": "F2364",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.12942
+    },
+    {
+      "feature": "F2355",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.12801
+    },
+    {
+      "feature": "F512",
+      "group": "Byte-Entropy Histogram",
+      "mean_abs_shap": 0.12498
+    },
+    {
+      "feature": "F1061",
+      "group": "Imports Info",
+      "mean_abs_shap": 0.12488
+    },
+    {
+      "feature": "F787",
+      "group": "Section Info",
+      "mean_abs_shap": 0.11686
+    },
+    {
+      "feature": "F33",
+      "group": "Byte Histogram",
+      "mean_abs_shap": 0.11557
+    },
+    {
+      "feature": "F511",
+      "group": "Byte-Entropy Histogram",
+      "mean_abs_shap": 0.11541
+    },
+    {
+      "feature": "F614",
+      "group": "String Features",
+      "mean_abs_shap": 0.11111
+    },
+    {
+      "feature": "F737",
+      "group": "Section Info",
+      "mean_abs_shap": 0.10613
+    },
+    {
+      "feature": "F2354",
+      "group": "Data Directories",
+      "mean_abs_shap": 0.10449
+    },
+    {
+      "feature": "F579",
+      "group": "String Features",
+      "mean_abs_shap": 0.10133
+    }
+  ],
+  "group_importance": [
+    {
+      "group": "Byte Histogram",
+      "total_mean_abs_shap": 3.1258
+    },
+    {
+      "group": "String Features",
+      "total_mean_abs_shap": 2.382
+    },
+    {
+      "group": "Data Directories",
+      "total_mean_abs_shap": 2.3424
+    },
+    {
+      "group": "Byte-Entropy Histogram",
+      "total_mean_abs_shap": 2.237
+    },
+    {
+      "group": "Imports Info",
+      "total_mean_abs_shap": 2.1635
+    },
+    {
+      "group": "Header File Info",
+      "total_mean_abs_shap": 2.1216
+    },
+    {
+      "group": "Section Info",
+      "total_mean_abs_shap": 2.0957
+    },
+    {
+      "group": "General File Info",
+      "total_mean_abs_shap": 0.3469
+    },
+    {
+      "group": "Exports Info",
+      "total_mean_abs_shap": 0.0232
+    }
+  ]
+}

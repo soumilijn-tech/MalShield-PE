@@ -1,0 +1,30 @@
+# Large raw, cleaned & archive files (reproduce via Kaggle URLs in README)
+*.zip
+data/raw/*.csv
+data/raw/*.parquet
+data/cleaned/*.csv
+data/processed/*.csv
+data/processed/ember_2018_v2/cleaned_dataset.parquet
+data/processed/ember_2018_v2/X_train.parquet
+data/processed/ember_2018_v2/X_test.parquet
+data/processed/ember_2018_v2/y_train.parquet
+data/processed/ember_2018_v2/y_test.parquet
+
+# Secrets & credentials
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+kaggle.json
+access_token
+
+# Python / IDE / OS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

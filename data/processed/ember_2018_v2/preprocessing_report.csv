@@ -1,0 +1,19 @@
+section,metric_or_step,before,after,notes
+raw_overview,Train file,"train_ember_2018_v2_features.parquet (2,093,682,367 bytes)","799,912 rows x 2382 cols",Target column: 'Label'
+raw_overview,Test file,"test_ember_2018_v2_features.parquet (564,867,763 bytes)","199,956 rows x 2382 cols",Official EMBER 2018 v2 temporal train/test split preserved
+missing_values,Train NaN cells,0 across 0 cols,0 after imputation,Imputed strictly with train-only column mean (finite float32)
+missing_values,Test NaN cells,0 across 0 cols,0 after imputation,Imputed strictly using TRAIN-only statistics (no leakage)
+invalid_values,Train infinite cells,0 across 0 cols,0 after handling,Replaced inf/-inf using train-only fill values
+invalid_values,Test infinite cells,0 across 0 cols,0 after handling,Replaced inf/-inf using train-only fill values
+datatypes,Feature column dtypes,"Train=['float32'], Test=['float32']","Uniform float32 features, int8 target",Preserves native EMBER 2018 v2 numeric representation
+duplicates,Exact dup rows (within train / within test),"Train=44, Test=0",Deduplicated (keep first),Cross-split identical rows also removed from test to prevent leakage
+leakage_audit,Cross-split identical feature rows,20 overlapping hashes,Removed from test split,47 conflicting-label hashes dropped completely
+class_balance_raw,Train raw labels,"{'0': 299991, '-1': 199992, '1': 299929}",-,Label NaNs: 0
+class_balance_raw,Test raw labels,"{'0': 99985, '1': 99971}",-,Label NaNs: 0
+outlier_analysis,IQR outlier audit (first 10k train rows),659 / 2381 cols had IQR outliers,Retained,"548,287 cells; heavy-tailed histograms/sizes are valid PE signals"
+duplicate_columns,Duplicate non-constant column signatures,"Train=0, Test=0",Audited,Preserved exact EMBER feature compatibility (no silent renaming)
+feature_selection,Constant zero-variance columns (train-only),39 columns,2342 features retained,"Dropped: ['F628', 'F637', 'F639', 'F649', 'F651', 'F653', 'F660', 'F664', 'F667', 'F668']..."
+export_shapes,cleaned_dataset.parquet,"999,868 raw rows x 2382 cols","799,859 rows x 2344 cols",Includes Label + split column; Parquet Snappy format (CSV would exceed ~15 GB)
+export_shapes,X_train.parquet / y_train.parquet,"799,912 raw train rows","599,920 rows x 2342 features","Labels: {'0': 299991, '1': 299929}; unlabeled dropped=199,992, dups dropped=0"
+export_shapes,X_test.parquet / y_test.parquet,"199,956 raw test rows","199,939 rows x 2342 features","Labels: {'0': 99982, '1': 99957}; cross-split leak/dups dropped=17"
+format_note,Parquet vs CSV decision,"800k x 2,382 floats",Preserved Parquet (Snappy),"CSV conversion would be ~15-20 GB and exceed safe RAM/usability; Parquet is lossless, typed, and Pandas-native"

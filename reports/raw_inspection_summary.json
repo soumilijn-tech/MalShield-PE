@@ -1,0 +1,49 @@
+{
+  "malware_shape": [
+    50181,
+    28
+  ],
+  "goodware_shape": [
+    21116,
+    29
+  ],
+  "malware_only_cols": [
+    "FirstSeenDate",
+    "Label"
+  ],
+  "goodware_only_cols": [
+    "FormatedTimeDateStamp",
+    "MD5",
+    "Name"
+  ],
+  "common_cols": [
+    "BaseOfCode",
+    "BaseOfData",
+    "Characteristics",
+    "DllCharacteristics",
+    "Entropy",
+    "FileAlignment",
+    "Identify",
+    "ImageBase",
+    "ImportedDlls",
+    "ImportedSymbols",
+    "Machine",
+    "Magic",
+    "NumberOfRvaAndSizes",
+    "NumberOfSections",
+    "NumberOfSymbols",
+    "PE_TYPE",
+    "PointerToSymbolTable",
+    "SHA1",
+    "Size",
+    "SizeOfCode",
+    "SizeOfHeaders",
+    "SizeOfImage",
+    "SizeOfInitializedData",
+    "SizeOfOptionalHeader",
+    "SizeOfUninitializedData",
+    "TimeDateStamp"
+  ],
+  "malware_exact_dups": 2480,
+  "goodware_exact_dups": 0
+}

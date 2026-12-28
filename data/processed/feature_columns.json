@@ -1,0 +1,153 @@
+{
+  "target_column": "Label",
+  "target_mapping": {
+    "0": "Benign",
+    "1": "Malware"
+  },
+  "n_features": 80,
+  "feature_columns": [
+    "BaseOfCode",
+    "BaseOfData",
+    "Characteristics",
+    "DllCharacteristics",
+    "Entropy",
+    "FileAlignment",
+    "ImageBase",
+    "Machine",
+    "NumberOfRvaAndSizes",
+    "NumberOfSections",
+    "NumberOfSymbols",
+    "PointerToSymbolTable",
+    "Size",
+    "SizeOfCode",
+    "SizeOfHeaders",
+    "SizeOfImage",
+    "SizeOfInitializedData",
+    "SizeOfUninitializedData",
+    "code_to_file_ratio",
+    "init_data_to_file_ratio",
+    "image_to_file_ratio",
+    "code_to_image_ratio",
+    "headers_to_file_ratio",
+    "bytes_per_section",
+    "log_file_size",
+    "is_high_entropy",
+    "flag_rva_anomalous",
+    "flag_headers_unaligned",
+    "has_aslr",
+    "has_dep_nx",
+    "has_seh_disabled",
+    "is_dll_characteristic",
+    "is_executable_characteristic",
+    "num_imported_dlls",
+    "num_imported_symbols",
+    "symbols_per_dll",
+    "suspicious_api_count",
+    "suspicious_api_ratio",
+    "has_no_imports",
+    "is_dotnet_binary",
+    "dll_kernel32",
+    "dll_user32",
+    "dll_advapi32",
+    "dll_ws2_32",
+    "dll_wininet",
+    "dll_urlmon",
+    "dll_shell32",
+    "dll_ole32",
+    "dll_oleaut32",
+    "dll_gdi32",
+    "dll_ntdll",
+    "dll_crypt32",
+    "dll_msvcrt",
+    "dll_psapi",
+    "dll_comctl32",
+    "dll_comdlg32",
+    "dll_version",
+    "dll_shlwapi",
+    "dll_mscoree",
+    "dll_msvbvm60",
+    "api_virtualalloc",
+    "api_virtualprotect",
+    "api_writeprocessmemory",
+    "api_createremotethread",
+    "api_loadlibrarya",
+    "api_getprocaddress",
+    "api_isdebuggerpresent",
+    "api_shellexecutea",
+    "api_createprocessa",
+    "api_regsetvalueexa",
+    "api_urldownloadtofilea",
+    "api_internetopena",
+    "api_internetreadfile",
+    "api_getasynckeystate",
+    "api_findresourcea",
+    "api_lockresource",
+    "api_wsastartup",
+    "api_adjusttokenprivileges",
+    "api_cryptencrypt",
+    "api_winexec"
+  ],
+  "excluded_columns": [
+    "SHA1",
+    "FirstSeenDate",
+    "Identify",
+    "TimeDateStamp",
+    "Magic",
+    "PE_TYPE",
+    "SizeOfOptionalHeader"
+  ],
+  "split_strategy": "Stratified (85% X_train/y_train, 15% exact untouched X_test/y_test matching models/best_model.joblib evaluation; random_state=42; 0 SHA1 overlap)",
+  "shapes": {
+    "original_dataset": [
+      50181,
+      28
+    ],
+    "cleaned_dataset": [
+      43393,
+      30
+    ],
+    "X_train": [
+      36884,
+      80
+    ],
+    "X_test": [
+      6509,
+      80
+    ],
+    "y_train": [
+      36884,
+      1
+    ],
+    "y_test": [
+      6509,
+      1
+    ]
+  },
+  "class_distribution": {
+    "raw": {
+      "0": 21116,
+      "1": 29065
+    },
+    "cleaned": {
+      "0": 21098,
+      "1": 22295
+    },
+    "y_train": {
+      "0": 17933,
+      "1": 18951
+    },
+    "y_test": {
+      "0": 3165,
+      "1": 3344
+    }
+  },
+  "model_verification": {
+    "model_name": "LightGBM",
+    "accuracy": 0.98525,
+    "precision": 0.98536,
+    "recall": 0.98594,
+    "f1": 0.98565,
+    "roc_auc": 0.99757
+  },
+  "raw_original_sha256": "d13e54cf1970ffedbf1043196c135da3187c90a82e397f681d843ed320249242"
+}

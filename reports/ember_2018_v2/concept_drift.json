@@ -1,0 +1,60 @@
+{
+  "has_real_timestamps": false,
+  "timestamp_columns_found": [],
+  "limitation_statement": "The Kaggle EMBER 2018 v2 Parquet dataset (dhoogla/ember-2018-v2-features) contains 2,381 unnamed numeric features (F1\u2013F2381) plus Label only \u2014 it does NOT include the original JSONL 'appeared' month field. Therefore, true calendar-dated concept drift curves CANNOT be computed from these files and are NOT fabricated. However, the official EMBER 2018 v2 train/test split itself IS chronological (train: scanned before late 2018; test: later 2018 holdout), so untouched test metrics reflect forward-time generalization.",
+  "simulated_sensitivity_demo": {
+    "label": "SIMULATED DEMONSTRATION ONLY \u2014 NOT REAL TEMPORAL DRIFT",
+    "perturbed_features": [
+      "F2360",
+      "F692",
+      "F638",
+      "F931",
+      "F656"
+    ],
+    "sample_size": 1000,
+    "results": [
+      {
+        "perturbation_sigma": 0.0,
+        "roc_auc": 0.98997,
+        "recall": 0.96,
+        "fpr": 0.04,
+        "f1": 0.96
+      },
+      {
+        "perturbation_sigma": 0.25,
+        "roc_auc": 0.98554,
+        "recall": 0.952,
+        "fpr": 0.056,
+        "f1": 0.94821
+      },
+      {
+        "perturbation_sigma": 0.5,
+        "roc_auc": 0.98498,
+        "recall": 0.96,
+        "fpr": 0.084,
+        "f1": 0.93933
+      },
+      {
+        "perturbation_sigma": 1.0,
+        "roc_auc": 0.98035,
+        "recall": 0.944,
+        "fpr": 0.076,
+        "f1": 0.93465
+      },
+      {
+        "perturbation_sigma": 1.5,
+        "roc_auc": 0.97917,
+        "recall": 0.938,
+        "fpr": 0.074,
+        "f1": 0.93241
+      },
+      {
+        "perturbation_sigma": 2.0,
+        "roc_auc": 0.97814,
+        "recall": 0.938,
+        "fpr": 0.078,
+        "f1": 0.93056
+      }
+    ]
+  }
+}

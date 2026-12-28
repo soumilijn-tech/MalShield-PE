@@ -1,0 +1,38 @@
+{
+  "total_cleaned": 43393,
+  "benign_entropy_mean": 6.468,
+  "malware_entropy_mean": 6.876,
+  "benign_size_median_kb": 236.5,
+  "malware_size_median_kb": 730.5,
+  "high_entropy_benign_pct": 28.48,
+  "high_entropy_malware_pct": 43.86,
+  "spearman_with_target": {
+    "DllCharacteristics": -0.5885,
+    "BaseOfData": 0.54,
+    "SizeOfCode": 0.5152,
+    "SizeOfImage": 0.5133,
+    "Characteristics": 0.4782,
+    "ImageBase": -0.4578,
+    "SizeOfInitializedData": 0.3615,
+    "NumberOfSections": 0.2762,
+    "Size": 0.2161,
+    "SizeOfHeaders": 0.1991,
+    "Entropy": 0.1952,
+    "FileAlignment": -0.0769,
+    "BaseOfCode": -0.0226
+  },
+  "top_compiler_families": {
+    "unknown": 12982,
+    "Borland Delphi/C++": 12425,
+    "Microsoft Visual C++": 5253,
+    ".NET (C#/VB.NET)": 5021,
+    "UPX Packer": 2832,
+    "NSIS Installer": 1170,
+    "Microsoft Visual Basic": 1133,
+    "PECompact Packer": 1081,
+    "Other": 698,
+    "ASPack Packer": 352,
+    "Inno Setup": 157,
+    "ACProtect Packer": 103
+  }
+}
