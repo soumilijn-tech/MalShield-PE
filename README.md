@@ -1,118 +1,103 @@
-# 🛡️ MalShield PE — Explainable AI-Based Windows Malware Detection System (EMBER 2018 v2)
+# 🛡️ MalShield PE — Windows Malware Detection System
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://python.org)
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Dataset](https://img.shields.io/badge/Dataset-EMBER%202018%20v2-22D3EE)](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features)
-[![SHAP](https://img.shields.io/badge/Explainability-SHAP-A78BFA)](https://shap.readthedocs.io)
-[![Security](https://img.shields.io/badge/Security-Zero%20Execution-10B981)](#security-guarantees--limitations)
-
-**MalShield PE** is an end-to-end, research-grade cybersecurity machine learning system built on the benchmark **[EMBER 2018 v2 Features](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features)** dataset (**`999,868`** raw Windows PE feature vectors → **`799,859`** verified labeled binaries, **`2,342`** features) — engineered to train, tune, explain, and evaluate safely on a **`7.73 GB` RAM laptop** with **zero data leakage**.
+A clean, beginner-friendly **B.Tech CSE-AIML** cybersecurity project that detects malicious Windows executable files (`.exe`, `.dll`, `.sys`, `.scr`) using **static machine learning analysis** with **LightGBM** and the **EMBER 2018 v2** dataset — **without ever executing uploaded files**.
 
 ---
 
-## 🏗️ Project Architecture
+## Viva Guide — Key Questions Explained Simply
 
-```mermaid
-flowchart TD
-    A["Kaggle EMBER 2018 v2 Parquet\n(999,868 rows x 2,382 cols, SHA-256 verified)"] --> B["Streaming PyArrow Audit (10k-row batches)\n(src/process_ember.py)"]
-    B --> C["Cleaned Labeled Parquet\n799,859 rows x 2,342 features\n0 NaNs · 0 Infs · 0 Cross-Split Leakage"]
-    C --> D["Memory-Safe Training (src/finalize_ember.py)\nSGD LogReg (Full 599,920 rows)\nRF · XGBoost · LightGBM (60k stratified)"]
-    D --> E["Validation Tuning (15k split)\nRefit Winning LightGBM on 75k rows"]
-    E --> F["Chunked Evaluation on ALL\n199,939 Untouched Test Binaries"]
-    F --> G["SHAP TreeExplainer\nGlobal · Groups · Local Explanations"]
-    F --> H["False Positive Deep-Dive\nFP/TN Score & Feature Analysis"]
-    F --> I["Honest Concept Drift Check\nNo timestamps in Parquet ->\nDocumented + Simulated Sensitivity Demo"]
-    G & H & I --> J["8-Page Streamlit Web App (app.py)\nDark Cybersecurity UI + Vector Upload"]
-```
+### 1. What is MalShield PE?
+**MalShield PE** is a Streamlit web application powered by a trained **LightGBM** classifier. A user uploads a Windows PE file (`.exe` / `.dll`), the app safely reads its bytes in memory, extracts numeric features, and predicts whether the file looks like **Malware** or **Goodware**, along with the predicted probability.
 
----
+### 2. What is the EMBER Dataset?
+**EMBER 2018 v2** (*Elastic Malware Benchmark for Empowering Researchers*) is a well-known public research dataset of static features extracted from nearly **1 million Windows PE files** (Anderson & Roth, 2018).
+- **Kaggle Source:** [`dhoogla/ember-2018-v2-features`](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features)
+- **Raw Size:** `799,912` train rows + `199,956` test rows (`2,381` numeric features + `Label`)
+- **Labels:** `0` = Goodware (Benign), `1` = Malware, `-1` = Unlabeled (removed before training)
+- **After Cleaning:** `599,920` labeled train rows, `199,939` untouched test rows, and **`2,342`** selected features (`39` constant zero-variance columns removed).
 
-## 📊 Model Comparison (ALL `199,939` Untouched EMBER Test Binaries)
+### 3. What is a PE File?
+**PE** stands for **Portable Executable** — the standard file format used by Windows for programs and libraries (`.exe`, `.dll`, `.sys`, `.scr`). It starts with the DOS signature `MZ` and contains headers, sections (`.text`, `.data`, `.rsrc`), imported DLLs/functions, exported functions, and data directories.
 
-| Model | Training Rows | Accuracy | Precision | Recall (TPR) | F1-Score | ROC-AUC | FPR | TPR @ 0.1% FPR |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| SGD Logistic Regression | `599,920` *(full)* | `0.8850` | `0.8996` | `0.8666` | `0.8828` | `0.9346` | `9.67%` | `0.00%` |
-| Random Forest | `60,000` | `0.9188` | `0.9147` | `0.9236` | `0.9192` | `0.9788` | `8.61%` | `57.36%` |
-| XGBoost (`hist`) | `60,000` | `0.9459` | `0.9360` | `0.9572` | `0.9465` | `0.9881` | `6.55%` | `60.51%` |
-| LightGBM (baseline) | `60,000` | `0.9537` | `0.9478` | `0.9603` | `0.9540` | `0.9901` | `5.29%` | `68.78%` |
-| **Tuned LightGBM ⭐** | **`75,000`** *(refit)* | **`0.9587`** | **`0.9563`** | **`0.9612`** | **`0.9588`** | **`0.9918`** | **`4.39%`** | **`70.54%`** |
+### 4. What is Static Malware Analysis?
+- **Static analysis** inspects a file **without running it** (checking headers, byte patterns, strings, entropy, sections, and imports). It is fast and much safer than dynamic execution.
+- **Dynamic analysis** runs a file inside an isolated sandbox to watch its behavior. Static ML cannot observe runtime-only payloads, so a **Goodware** score is never a 100% guarantee of safety.
 
-- **TPR @ 1.0% FPR (Tuned LightGBM):** **`90.11%`** | **PR-AUC:** **`0.9928`** | **Brier Score:** **`0.03177`** | **Log Loss:** **`0.11487`**
-- **CPU Inference Latency:** **`1.02 ms`** / single sample (median) · **`0.030 ms`** / sample batched
-- **Cross-Split Leakage Audit:** **`0`** exact `float32` duplicates; **`8,621` / `199,939` (`4.312%`)** 2-decimal quantized near-duplicates disclosed honestly (see [ml_quality_audit.md](reports/ember_2018_v2/ml_quality_audit.md)).
-- **Winning Hyperparameters:** `n_estimators=600, num_leaves=127, learning_rate=0.04, colsample_bytree=0.4, subsample=0.85, min_child_samples=30`
-- **Full reports:** [ember_model_comparison_report.md](reports/ember_2018_v2/ember_model_comparison_report.md) · [ml_quality_audit.md](reports/ember_2018_v2/ml_quality_audit.md) · [final_dataset_audit.md](reports/final_dataset_audit.md) · [FINAL_PROJECT_REPORT.md](reports/FINAL_PROJECT_REPORT.md) · [DEPLOYMENT.md](DEPLOYMENT.md)
+### 5. Why LightGBM?
+- **Fast on CPU** using histogram-based gradient boosted decision trees.
+- **Works well on large numeric tabular data** (`2,342` features) without requiring feature scaling.
+- **Stronger accuracy and much faster training** than Logistic Regression, Random Forest, and default XGBoost in our benchmark:
 
----
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| SGD Logistic Regression (`600k`) | `88.50%` | `89.96%` | `86.66%` | `88.28%` | `0.9346` |
+| Random Forest (`60k`) | `91.88%` | `91.47%` | `92.36%` | `91.92%` | `0.9788` |
+| XGBoost (`60k`) | `94.59%` | `93.60%` | `95.72%` | `94.65%` | `0.9881` |
+| **Tuned LightGBM ⭐ (`75k`)** | **`95.87%`** | **`95.63%`** | **`96.12%`** | **`95.88%`** | **`0.9918`** |
 
-## 🧠 Top Global SHAP Feature Groups & Indicators
+*(All models evaluated on the untouched `199,939`-row EMBER 2018 v2 test set.)*
 
-- **Top EMBER Feature Groups (Cumulative Mean `|SHAP|`):**
-  `Byte Histogram` (`3.13`) · `String Features` (`2.38`) · `Data Directories` (`2.34`) · `Byte-Entropy Histogram` (`2.24`) · `Imports Info` (`2.16`) · `Header File Info` (`2.12`) · `Section Info` (`2.10`)
-- **Top Individual Features:** `F2360` (Data Directories), `F692` (Section Info), `F638` (Header File Info), `F931` (Section Info), `F656` (Header File Info)
-- **False Positive Audit (`Threshold = 0.50`):** `4,391` FPs out of `99,982` benign test binaries (`4.39%` FPR; `1,934` scored `≥ 0.80`); `3,875` FNs out of `99,957` malware (`96,082` TP).
+### 6. How Does Feature Extraction Work?
+`src/ember_v2_extractor.py` implements the official **EMBER v2 (`2,381`-feature)** static layout in memory using **LIEF**:
+1. Byte Histogram (`256`) & Byte-Entropy Histogram (`256`)
+2. Printable String Statistics (`104`)
+3. General File Info (`10`) & PE Header Info (`62`)
+4. Section Info (`255`), Imports (`1,280`), Exports (`128`), and Data Directories (`30`)
+5. Selects the exact **`2,342`** features matching `models/ember_2018_v2/model_metadata.json` (`39` train-constant columns removed).
 
----
+> **LIEF Compatibility Note:** The original EMBER 2018 v2 dataset was extracted using legacy `LIEF 0.9.0` (which does not support Python 3.11–3.13). This project uses **`LIEF >= 0.16.0, < 1.0.0`** with explicit PE COFF and DLL bitmask normalization to match the enum names; minor differences may still occur on heavily packed or malformed binaries.
 
-## 📉 Concept Drift Status (Honest Reporting)
+### 7. How Does Prediction Work?
+1. User uploads a `.exe`, `.dll`, `.sys`, or `.scr` file (max **10 MB**).
+2. Validator checks file size, extension, `MZ` header, and safe PE structure (**never executes the file**).
+3. `EmberV2PEFeatureExtractor` builds the `2,381`-feature vector and maps it to the exact `2,342` model columns.
+4. `models/ember_2018_v2/best_model.joblib` (LightGBM) outputs `malware_prob = model.predict_proba(X)[0, 1]`.
+5. If `malware_prob >= threshold` (default `0.50`), predict **Malware**; otherwise **Goodware**.
 
-- The Kaggle EMBER 2018 v2 Parquet files (`dhoogla/ember-2018-v2-features`) contain **`F1`–`F2381` + `Label` only** — **no `appeared` timestamp column exists**.
-- Therefore, **no calendar-dated drift curve is fabricated**. Instead, MalShield PE explicitly documents the limitation, leverages EMBER's **official chronological train/test split**, and provides a clearly labelled **`SIMULATED DEMONSTRATION ONLY`** feature-perturbation sensitivity curve.
-- *(Note: The preserved earlier Brazilian Malware module in `reports/concept_drift.json` contains a verified real temporal recall-decay study across `2015–2019`.)*
-
----
-
-## 🖥️ Streamlit Web Application (8 Pages)
-
-1. **Home Dashboard** — Executive KPIs, full `199,939`-sample leaderboard, SHAP group overview
-2. **Malware Detection** — Untouched EMBER test binary analyzer, **custom `2,342`-feature vector upload** (strict schema & finiteness validation), and transparent **raw `.exe` upload compatibility policy**
-3. **Model Performance** — Interactive ROC/PR curves, threshold slider, confusion matrix & tuning log
-4. **SHAP Explainability** — Top 15 features + EMBER groups, beeswarm summary, and local per-sample waterfall/bars
-5. **Data Analysis** — Raw vs. cleaned forensic audit, class balance charts, dropped constant columns & Parquet rationale
-6. **False Positive Analysis** — FP/TN score histograms, feature comparison, and interactive root-cause SHAP inspector
-7. **Concept Drift Monitoring** — Verified no-timestamp limitation + clearly labelled simulated sensitivity curve
-8. **About Project** — Architecture diagram, citations, memory-safe design notes & security guarantees
-
----
-
-## 🚀 Quick Start
+### 8. How to Run the Simplified Web App & Notebooks
 
 ```bash
-# 1. Install dependencies
+# Install dependencies
 pip install -r requirements.txt
 
-# 2. (Optional — to reproduce from raw Kaggle files)
-python src/download_ember.py
-python src/process_ember.py
-python -m src.finalize_ember
-
-# 3. Run ALL 18 automated tests
-pytest -v
-
-# 4. Launch the Streamlit app
+# Run the 5-page Streamlit web app
 streamlit run app.py
+
+# Run all automated tests
+pytest -v
 ```
 
----
+**Jupyter Notebooks (`notebooks/`):**
+1. `01_EMBER_Data_Inspection.ipynb` — Load raw Parquet files, inspect dimensions, dtypes, `Label`, missing values, duplicates, and class balance.
+2. `02_EMBER_Data_Preprocessing.ipynb` — Verify/run cleaning, constant-column removal (`2,381 → 2,342`), zero-leakage checks, and saved Parquet splits.
+3. `03_LightGBM_Model_Training.ipynb` — Train LightGBM on the exact memory-safe `60k + 15k` stratified sample, evaluate on all `199,939` test rows, plot Confusion Matrix & ROC curve, and save a separate reproduction model.
+4. `04_Model_Evaluation.ipynb` — Load `models/ember_2018_v2/best_model.joblib`, print the classification report, plot Confusion Matrix, and compare actual vs. predicted labels.
+5. `05_SHAP_Explainability.ipynb` — Run SHAP `TreeExplainer` to visualize top features, 9 EMBER v2 feature-group totals, summary beeswarm plot, and local Malware vs. Goodware explanations.
 
-## ☁️ Free Deployment (Streamlit Community Cloud)
-
-1. Push this repository to GitHub (`.gitignore` excludes all multi-GB `.zip`, raw/cleaned `.csv`, and full EMBER `.parquet` splits automatically while keeping compact `models/ember_2018_v2/`, `reports/ember_2018_v2/`, and `data/processed/ember_2018_v2/ui_samples.parquet`!).
-2. Open [share.streamlit.io](https://share.streamlit.io), connect your GitHub repo, set main file to `app.py`, and click **Deploy**.
-
----
-
-## 🔒 Security Guarantees & Limitations
-
-- **Zero Binary Execution:** Uploaded PE files (`.exe`, `.dll`, `.sys`, `.scr`, max `10 MB`) are parsed **strictly in memory** via `src/ember_v2_extractor.py` (`LIEF >= 0.16.0, < 1.0.0`) and are **never executed**.
-- **Validated Official EMBER v2 Extraction (`2,381 → 2,342`):** Implements the official `elastic/ember` `feature_version=2` layout with explicit PE COFF/DLL bitmask normalization (`CHARA_32BIT_MACHINE`, `HIGH_ENTROPY_VA`, `DYNAMIC_BASE`, `NX_COMPAT`, etc.) to match legacy LIEF 0.9.0 enum names, programmatically validated against `feature_columns.json` and `model_metadata.json`.
-- **LIEF Version Caveat:** Historical EMBER 2018 v2 training vectors used legacy `LIEF 0.9.0` (incompatible with Python 3.11–3.13). Minor parser differences can exist on heavily packed or malformed binaries.
-- **Not a Safety Guarantee:** Predictions are ML triage signals only — always verify with EDR/sandboxing.
-- **RAM Trade-off:** Tree models trained on `60k–75k` stratified samples (SGD LogReg on full `599,920`) to stay safely within `7.73 GB` RAM; full-dataset tree training is recommended on a `16–32 GB` RAM machine or GPU notebook.
+*(See [docs/VIVA_TECHNICAL_GUIDE.md](docs/VIVA_TECHNICAL_GUIDE.md) for the concise technical explanation and viva Q&A.)*
 
 ---
 
-## 📚 Citations
+## Project Workflow Diagram
 
-- **EMBER 2018 v2:** H. S. Anderson and P. Roth, *"EMBER: An Open Dataset for Training Static PE Malware Machine Learning Models,"* arXiv:1804.04637, 2018. Kaggle mirror: [`dhoogla/ember-2018-v2-features`](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features) (`CC BY-NC-SA 4.0`).
-- **Preserved Secondary Dataset:** F. Ceschin et al., *"The Need for Speed: An Analysis of Brazilian Malware Classifiers,"* IEEE Security & Privacy, 2018. doi:10.1109/MSEC.2018.2875369.
+```mermaid
+flowchart LR
+    A["1. Raw EMBER 2018 v2\n(data/raw/*.parquet)"] --> B["2. Cleaning & Selection\n(Drop Label=-1, dedup,\n2,381 → 2,342 features)"]
+    B --> C["3. LightGBM Training\n(75k stratified sample)"]
+    C --> D["4. Evaluation\n(199,939 test rows\n95.87% Acc · 0.9918 AUC)"]
+    D --> E["5. SHAP XAI\n(Global & local drivers)"]
+    U["Upload .exe/.dll\n(never executed)"] --> V["Static PE Extraction\n(LIEF → 2,342 vector)"]
+    V --> M["best_model.joblib\n(Malware / Goodware)"]
+    C -. "saved model" .-> M
+```
+
+![MalShield PE Project Workflow](screenshots/project_workflow_diagram.png)
+
+---
+
+## Website Pages
+1. **Home Dashboard** — Project intro, dataset info, active ML model, and key metrics
+2. **Malware Detection** — Safe static `.exe`/`.dll` upload, EMBER v2 extraction, Benign/Malware prediction & confidence
+3. **Model Performance** — Accuracy, Precision, Recall, F1-score, ROC-AUC, Confusion Matrix, ROC curves & comparison
+4. **SHAP Explainability** — Global feature & group importance plus simple live single-sample explanations
+5. **About Project** — Problem statement, EMBER 2018 v2 dataset, preprocessing, selected features, tech stack & limitations

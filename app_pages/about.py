@@ -1,72 +1,83 @@
-"""Page 8 — About Project & Architecture."""
+"""Page 5 — About Project (Clean Academic Reference)."""
 
 import streamlit as st
 
-from app_pages.ui_utils import load_metadata, page_header
+from src.ember_v2_extractor import LIEF_VERSION
 
 
 def render():
-    meta = load_metadata()
-    st.markdown(
-        page_header(
-            "System Architecture & Citations",
-            "ℹ️ About MalShield PE",
-            "End-to-end explainable AI malware detection pipeline engineered for zero leakage, honest security boundaries, and 7.73 GB RAM efficiency.",
-            "ms-badge-green",
-        ),
-        unsafe_allow_html=True,
+    st.title("About Project")
+    st.markdown("Technical summary of **MalShield PE** for academic demonstration and viva.")
+    st.markdown("---")
+
+    st.subheader("1. Problem Statement")
+    st.write(
+        "Traditional signature-based antivirus tools struggle to detect newly compiled, packed, or slightly modified "
+        "Windows malware. **MalShield PE** applies static machine learning to inspect Windows Portable Executable "
+        "(PE) files (`.exe`, `.dll`, `.sys`, `.scr`) and classify them as **Benign** or **Malware** *before execution*."
     )
+
+    st.subheader("2. Dataset — EMBER 2018 v2")
     st.markdown(
         """
-        **MalShield PE** is a complete, explainable AI-based Windows malware detection system built on the
-        benchmark **[EMBER 2018 v2 Features](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features)**
-        dataset and engineered specifically to run reliably on a **`7.73 GB` RAM laptop** with zero data leakage
-        and honest cybersecurity boundaries.
+        - **Source:** [EMBER 2018 v2 Features on Kaggle](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features) (Anderson & Roth, 2018).
+        - **Raw Size:** `799,912` training rows and `199,956` test rows (`2,381` numeric features + `Label`).
+        - **Target Column (`Label`):** `0` = Benign, `1` = Malware, `-1` = Unlabeled (excluded from training).
+        - **Storage:** Preserved untouched as Parquet files inside `data/raw/`.
         """
     )
 
-    st.markdown("### End-to-End Architecture")
+    st.subheader("3. Preprocessing Methodology")
     st.markdown(
         """
-        ```
-        Kaggle EMBER 2018 v2 Parquet (data/raw/, untouched, SHA-256 verified)
-            └─► Streaming PyArrow Forensic Audit (10k-row batches, ~380 MB peak RAM)
-                  ├─► Dropped 199,992 unlabeled rows (Label = -1)
-                  ├─► Dropped 17 cross-split duplicates (0 leakage verified)
-                  └─► Dropped 39 train-constant zero-variance cols -> 2,342 features
-                        └─► Memory-Safe Training (src/train_ember.py)
-                              ├─► Incremental SGD Logistic Regression (FULL 599,920 train rows)
-                              ├─► Random Forest · XGBoost · LightGBM (60k stratified sample)
-                              ├─► Hyperparameter Tuning (15k validation split, refit 75k)
-                              └─► Chunked Evaluation (ALL 199,939 untouched test binaries)
-                                    ├─► SHAP TreeExplainer (Global + Groups + Local)
-                                    ├─► False Positive Root-Cause Audit
-                                    ├─► Honest Drift Limitation + Simulated Sensitivity Demo
-                                    └─► 8-Page Streamlit App + Vector Upload Validation
-        ```
+        1. Preserved the **official EMBER chronological train/test split** to prevent data leakage.
+        2. Verified **0 NaN** and **0 infinite** feature values across both splits.
+        3. Removed `199,992` unlabeled rows (`Label == -1`) from training.
+        4. Removed `44` exact within-train duplicate rows and `20` cross-split overlapping hashes from test.
+        5. Identified and dropped **39 constant (zero-variance) columns strictly on the training set**, then applied the same list to test.
+        6. Final shapes: **`599,920 × 2,342`** training rows and **`199,939 × 2,342`** untouched test rows.
         """
     )
 
-    st.markdown("### Dataset & Citations")
+    st.subheader("4. Selected Features (2,342)")
     st.markdown(
         """
-        - **Primary Dataset:** [`dhoogla/ember-2018-v2-features`](https://www.kaggle.com/datasets/dhoogla/ember-2018-v2-features) (`CC BY-NC-SA 4.0`)
-        - **Original Paper:** H. S. Anderson and P. Roth, *"EMBER: An Open Dataset for Training Static PE Malware Machine Learning Models,"* arXiv:1804.04637, 2018.
-        - **Preserved Earlier Module:** Raw Brazilian Malware Dataset (`Ceschin et al., IEEE S&P 2018`) artifacts remain intact inside `models/`, `data/raw/`, and `data/processed/`.
+        Features follow the official EMBER v2 layout across **9 static PE groups**:
+        1. Byte Histogram (`256`) & Byte-Entropy Histogram (`256`)
+        2. Printable String Statistics (`104`)
+        3. General File Info (`10`) & PE Header Info (`62`)
+        4. Section Info (`255`), Imports (`1,280`), Exports (`128`), and Data Directories (`30`)
         """
     )
 
-    st.markdown("### Security Guarantees & Limitations")
+    st.subheader("5. ML Model & Technology Stack")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown(
+            """
+            - **Selected Model:** Tuned **LightGBM** (`n_estimators=600`, `num_leaves=127`, `learning_rate=0.04`)
+            - **Training Strategy:** Memory-safe `75,000`-row stratified sample (`60k` train + `15k` val refit)
+            - **Performance:** `95.87%` Accuracy · `95.88%` F1-Score · `0.9918` ROC-AUC
+            - **Explainability:** SHAP `TreeExplainer`
+            """
+        )
+    with c2:
+        st.markdown(
+            f"""
+            - **Language:** Python 3.13
+            - **ML / Data:** LightGBM, scikit-learn, NumPy, Pandas, PyArrow, SHAP
+            - **PE Extraction:** LIEF (`{LIEF_VERSION}`) — static in-memory only
+            - **Frontend & Testing:** Streamlit, Plotly, Pytest
+            - **Notebooks:** `notebooks/01` through `05` (all executed)
+            """
+        )
+
+    st.subheader("6. Safety & Limitations")
     st.markdown(
         f"""
-        <div class="ms-card" style="line-height:1.75; color:#CBD5E1;">
-          <ul>
-            <li><strong>Zero Binary Execution:</strong> MalShield PE never executes any file or payload.</li>
-            <li><strong>No Fake Features:</strong> {meta['exe_upload_reason']}</li>
-            <li><strong>Not a Safety Guarantee:</strong> ML probability scores are triage aids — always pair with EDR, sandboxing, and threat intelligence.</li>
-            <li><strong>Hardware Trade-off:</strong> Tree models were trained on a stratified 60k–75k sample (rather than full 599,920) to fit safely in 7.73 GB RAM, while SGD Logistic Regression trained on all 599,920 rows and ALL models evaluated on all 199,939 untouched test rows.</li>
-          </ul>
-        </div>
-        """,
-        unsafe_allow_html=True,
+        - **Never executes uploaded files:** All PE uploads are parsed strictly as raw bytes in memory (10 MB limit).
+        - **LIEF compatibility:** Historical EMBER 2018 v2 vectors were generated with legacy `LIEF 0.9.0`; this app uses `LIEF {LIEF_VERSION}` with explicit PE bitmask normalization, so minor differences may occur on heavily packed binaries.
+        - **Static analysis boundary:** Cannot observe runtime behavior; a Benign result is not a guarantee of safety.
+        - **Dataset age:** EMBER 2018 covers binaries up to 2018; newer malware families may differ.
+        """
     )
