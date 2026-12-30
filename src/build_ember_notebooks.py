@@ -1,4 +1,4 @@
-"""Generate 5 clean, beginner-friendly, top-to-bottom executable Jupyter notebooks
+"""Generate 5 clean, reproducible, top-to-bottom executable Jupyter notebooks
 for the MalShield PE EMBER 2018 v2 pipeline.
 
 IMPORTANT:
@@ -632,7 +632,7 @@ def build_05_shap():
             "for row in saved_shap['top_features'][:5]:\n"
             "    print(f\"  {row['feature']:6s} ({row['group']:22s}) | mean |SHAP| = {row['mean_abs_shap']:.5f}\")"
         ),
-        md("## Viva Takeaway\nSHAP confirms that **no single feature decides everything**. Instead, LightGBM combines signals across **Byte Histogram, String Features, Data Directories, Byte-Entropy Histogram, Imports, PE Headers, and Sections** — matching real Windows reverse-engineering practice."),
+        md("## Key Takeaway\nSHAP confirms that **no single feature decides everything**. Instead, LightGBM combines signals across **Byte Histogram, String Features, Data Directories, Byte-Entropy Histogram, Imports, PE Headers, and Sections** — matching real Windows reverse-engineering practice."),
     ])
 
 

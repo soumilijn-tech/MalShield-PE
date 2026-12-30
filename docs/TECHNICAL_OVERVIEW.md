@@ -1,6 +1,6 @@
-# MalShield PE — Concise Technical & Viva Guide
+# MalShield PE — Technical Overview
 
-A short, accurate, interview- and viva-ready summary of the entire **MalShield PE** project.
+Concise technical reference for the **MalShield PE** Machine Learning-Based Malware Detection Platform.
 
 ---
 
@@ -22,7 +22,7 @@ flowchart LR
         A --> B --> C --> D --> E
     end
 
-    subgraph Live["Live Streamlit App (4 Pages · Static Only)"]
+    subgraph Live["Live Streamlit Platform (5 Core Modules · Static Only)"]
         U["Upload .exe/.dll\n(max 10 MB · never executed)"]
         V["PE Validation + Extraction\nLIEF 0.17.x bitmask map\n2,381 → 2,342 vector"]
         M["LightGBM Inference\nbest_model.joblib\n~1 ms CPU latency"]

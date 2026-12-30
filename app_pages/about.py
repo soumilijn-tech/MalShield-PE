@@ -1,4 +1,4 @@
-"""Page 5 — About Project (Clean Academic Reference)."""
+"""Page 5 — About Project (Platform & Technical Overview)."""
 
 import streamlit as st
 
@@ -7,7 +7,10 @@ from src.ember_v2_extractor import LIEF_VERSION
 
 def render():
     st.title("About Project")
-    st.markdown("Technical summary of **MalShield PE** for academic demonstration and viva.")
+    st.markdown(
+        "Technical architecture and specifications for **MalShield PE**, a **Machine Learning-Based Malware Detection Platform** "
+        "for **Static Windows PE File Analysis**."
+    )
     st.markdown("---")
 
     st.subheader("1. Problem Statement")

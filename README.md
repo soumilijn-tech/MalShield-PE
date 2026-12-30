@@ -1,10 +1,10 @@
-# 🛡️ MalShield PE — Windows Malware Detection System
+# 🛡️ MalShield PE — Machine Learning-Based Malware Detection Platform
 
-A clean, beginner-friendly **B.Tech CSE-AIML** cybersecurity project that detects malicious Windows executable files (`.exe`, `.dll`, `.sys`, `.scr`) using **static machine learning analysis** with **LightGBM** and the **EMBER 2018 v2** dataset — **without ever executing uploaded files**.
+A **Cybersecurity Analysis Platform** for **Static Windows PE File Analysis** (`.exe`, `.dll`, `.sys`, `.scr`), powered by the **EMBER 2018 v2 Dataset**, a **LightGBM Classification Engine**, and **Explainable Malware Detection (SHAP)** — **without executing uploaded files**.
 
 ---
 
-## Viva Guide — Key Questions Explained Simply
+## Technical Overview — Key Components
 
 ### 1. What is MalShield PE?
 **MalShield PE** is a Streamlit web application powered by a trained **LightGBM** classifier. A user uploads a Windows PE file (`.exe` / `.dll`), the app safely reads its bytes in memory, extracts numeric features, and predicts whether the file looks like **Malware** or **Goodware**, along with the predicted probability.
@@ -74,7 +74,7 @@ pytest -v
 4. `04_Model_Evaluation.ipynb` — Load `models/ember_2018_v2/best_model.joblib`, print the classification report, plot Confusion Matrix, and compare actual vs. predicted labels.
 5. `05_SHAP_Explainability.ipynb` — Run SHAP `TreeExplainer` to visualize top features, 9 EMBER v2 feature-group totals, summary beeswarm plot, and local Malware vs. Goodware explanations.
 
-*(See [docs/VIVA_TECHNICAL_GUIDE.md](docs/VIVA_TECHNICAL_GUIDE.md) for the concise technical explanation and viva Q&A.)*
+*(See [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md) for the complete technical reference.)*
 
 ---
 

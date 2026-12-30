@@ -1,4 +1,4 @@
-﻿"""Page 1 — Home Dashboard (Clean Academic Overview)."""
+﻿"""Page 1 — Home Dashboard (Cybersecurity Analysis Platform Overview)."""
 
 import streamlit as st
 
@@ -14,8 +14,11 @@ def render():
 
     st.title("MalShield PE")
     st.markdown(
-        "A static machine learning system for detecting malicious Windows Portable Executable (`.exe`, `.dll`) files "
-        "using the **EMBER 2018 v2** dataset and a **LightGBM** classifier — **without executing uploaded files**."
+        "A **Machine Learning-Based Malware Detection Platform** for **Static Windows PE File Analysis** "
+        "(<code>.exe</code>, <code>.dll</code>, <code>.sys</code>, <code>.scr</code>). Powered by the "
+        "**EMBER 2018 v2 Dataset** and a **LightGBM Classification Engine**, MalShield PE delivers "
+        "**Explainable Malware Detection** without executing uploaded binaries.",
+        unsafe_allow_html=True,
     )
     st.markdown("---")
 

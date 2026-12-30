@@ -1,4 +1,4 @@
-"""MalShield PE — Clean 5-Page Academic Static Windows Malware Detection System."""
+"""MalShield PE — Machine Learning-Based Malware Detection Platform."""
 
 import sys
 from pathlib import Path
@@ -34,7 +34,7 @@ with st.sidebar:
         """
         <div style="padding: 0.25rem 0 0.65rem 0;">
           <div style="font-size: 1.32rem; font-weight: 700; color: #F8FAFC;">MalShield PE</div>
-          <div style="font-size: 0.8rem; color: #94A3B8;">Static Windows PE Malware Detection</div>
+          <div style="font-size: 0.8rem; color: #94A3B8;">Static Windows PE File Analysis</div>
         </div>
         """,
         unsafe_allow_html=True,
